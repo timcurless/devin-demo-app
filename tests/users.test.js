@@ -34,10 +34,24 @@ describe("GET /users", () => {
     expect(res.body.users.every((u) => u.active === true)).toBe(true);
   });
 
-  // ❌ THIS TEST FAILS due to the bug — Devin should fix the route and make this pass
   it("returns all users when role param is omitted", async () => {
     const res = await request(app).get("/users");
     expect(res.status).toBe(200);
+    expect(res.body.users.length).toBeGreaterThan(0);
+  });
+
+  it("returns all users when both role and active params are omitted", async () => {
+    const res = await request(app).get("/users");
+    expect(res.status).toBe(200);
+    // The data store has 7 users
+    expect(res.body.users.length).toBe(7);
+    expect(res.body.count).toBe(7);
+  });
+
+  it("filters by active only when role is omitted", async () => {
+    const res = await request(app).get("/users?active=true");
+    expect(res.status).toBe(200);
+    expect(res.body.users.every((u) => u.active === true)).toBe(true);
     expect(res.body.users.length).toBeGreaterThan(0);
   });
 });

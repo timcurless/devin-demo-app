@@ -9,28 +9,23 @@ const router = express.Router();
  * Returns a list of users. Supports optional query params:
  *   ?role=admin|developer|viewer  — filter by role
  *   ?active=true|false            — filter by active status
- *
- * BUG: When `role` is omitted, `role.toLowerCase()` throws:
- *   TypeError: Cannot read properties of undefined (reading 'toLowerCase')
- *   → HTTP 500
- *
- * Expected behaviour: if `role` is not provided, return all users
- * (optionally filtered by `active`).
  */
 router.get("/", (req, res) => {
   const { role, active } = req.query;
 
-  // ❌ BUG IS HERE — no guard before calling .toLowerCase()
-  //    Should be: const normalizedRole = role ? role.toLowerCase() : null;
-  const normalizedRole = role.toLowerCase();
+  let result = users;
 
-  if (!VALID_ROLES.includes(normalizedRole)) {
-    return res.status(400).json({
-      error: `Invalid role. Must be one of: ${VALID_ROLES.join(", ")}`,
-    });
+  if (role !== undefined) {
+    const normalizedRole = role.toLowerCase();
+
+    if (!VALID_ROLES.includes(normalizedRole)) {
+      return res.status(400).json({
+        error: `Invalid role. Must be one of: ${VALID_ROLES.join(", ")}`,
+      });
+    }
+
+    result = result.filter((u) => u.role === normalizedRole);
   }
-
-  let result = users.filter((u) => u.role === normalizedRole);
 
   if (active !== undefined) {
     const isActive = active === "true";
